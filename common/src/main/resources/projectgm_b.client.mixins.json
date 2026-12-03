@@ -5,7 +5,6 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "EntityRenderDispatcherMixin",
-    "MicrophoneProcessorMixin",
     "LecternScreenMixin",
     "ClientLevelMarkerParticleMixin",
     "ItemInHandLayerMixin",

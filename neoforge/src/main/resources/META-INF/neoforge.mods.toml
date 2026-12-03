@@ -17,6 +17,8 @@ config="projectgm_b.client.mixins.json"
 
 [[mixins]]
 config="projectgm_b.scholar.mixins.json"
+[[mixins]]
+config="projectgm_b.voicechat.mixins.json"
 
 [[dependencies.projectgm_b]]
 modId="neoforge"
@@ -34,7 +36,7 @@ side="BOTH"
 
 [[dependencies.projectgm_b]]
 modId="voicechat"
-type="required"
+type="optional"
 versionRange="[1.21.1-2.6.0,)"
 ordering="NONE"
 side="BOTH"
