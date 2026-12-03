@@ -7,6 +7,7 @@ loom {
 		mixinConfig 'projectgm_b.mixins.json'
 		mixinConfig 'projectgm_b.client.mixins.json'
 		mixinConfig 'projectgm_b.scholar.mixins.json'
+		mixinConfig 'projectgm_b.voicechat.mixins.json'
 	}
 }
 

@@ -29,13 +29,19 @@
     {
       "config": "projectgm_b.scholar.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "projectgm_b.voicechat.mixins.json",
+      "environment": "client"
     }
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "minecraft": "~1.20.1",
     "java": ">=17",
-    "fabric-api": "*",
-    "voicechat_api": ">=2.6.0"
+    "fabric-api": "*"
+  },
+  "breaks": {
+    "voicechat_api": "<2.6.0"
   }
 }
