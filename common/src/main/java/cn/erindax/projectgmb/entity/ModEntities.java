@@ -13,7 +13,7 @@ public final class ModEntities {
 		EntityType.Builder.of(PatrollerEntity::new, MobCategory.MISC)
 			.sized(0.6F, 1.8F)
 			.clientTrackingRange(10)
-			.build("patroller"));
+			.build(ProjectGmB.id("patroller").toString()));
 
 	private ModEntities() {
 	}
