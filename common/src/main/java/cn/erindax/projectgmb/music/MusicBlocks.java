@@ -47,7 +47,11 @@ public final class MusicBlocks {
 			return;
 		}
 		if (existing != null) {
-			MusicSessions.stopForBlock(level, pos);
+			if (existing.track().equals(track)) {
+				MusicSessions.retuneBlock(level, pos, block.range());
+			} else {
+				MusicSessions.stopForBlock(level, pos);
+			}
 		}
 		state.put(pos, block);
 		POWERED.put(GlobalPos.of(level.dimension(), pos.immutable()), level.hasNeighborSignal(pos));
