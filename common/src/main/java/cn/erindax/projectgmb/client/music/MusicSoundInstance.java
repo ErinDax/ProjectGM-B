@@ -4,6 +4,7 @@ import cn.erindax.projectgmb.ProjectGmB;
 import cn.erindax.projectgmb.music.net.MusicControlPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -24,6 +25,7 @@ public class MusicSoundInstance extends AbstractTickableSoundInstance {
 	private final String track;
 	private final int range;
 	private final int entityId;
+	private final boolean heldByLocalPlayer;
 	private final long offsetMillis;
 	private final long offsetAt;
 
@@ -34,6 +36,8 @@ public class MusicSoundInstance extends AbstractTickableSoundInstance {
 		this.track = track;
 		this.range = range;
 		this.entityId = entityId;
+		LocalPlayer player = Minecraft.getInstance().player;
+		this.heldByLocalPlayer = entityId != MusicControlPayload.NO_ENTITY && player != null && player.getId() == entityId;
 		this.offsetMillis = offsetMillis;
 		this.offsetAt = offsetAt;
 		this.volume = 1.0F;
@@ -49,6 +53,10 @@ public class MusicSoundInstance extends AbstractTickableSoundInstance {
 
 	public String track() {
 		return track;
+	}
+
+	public boolean heldByLocalPlayer() {
+		return heldByLocalPlayer;
 	}
 
 	public long offsetMillis() {

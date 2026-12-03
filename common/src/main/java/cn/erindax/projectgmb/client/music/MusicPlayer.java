@@ -38,12 +38,14 @@ public final class MusicPlayer {
 	private static final class Pending {
 		private final MusicControlPayload payload;
 		private final long receivedAt;
+		private int range;
 		private long pausedAt;
 		private long pausedTotal;
 
 		private Pending(MusicControlPayload payload, long receivedAt) {
 			this.payload = payload;
 			this.receivedAt = receivedAt;
+			this.range = payload.range();
 		}
 
 		private boolean paused() {
@@ -72,6 +74,9 @@ public final class MusicPlayer {
 	}
 
 	private static void play(MusicControlPayload payload) {
+		if (retune(payload)) {
+			return;
+		}
 		stop(payload.session());
 		Pending pending = new Pending(payload, System.nanoTime());
 		if (ClientMusic.has(payload.track(), payload.version())) {
@@ -80,6 +85,20 @@ public final class MusicPlayer {
 			WAITING.put(payload.session(), pending);
 			ClientMusic.request(payload.track(), payload.version());
 		}
+	}
+
+	private static boolean retune(MusicControlPayload payload) {
+		Pending pending = WAITING.get(payload.session());
+		if (pending != null) {
+			pending.range = payload.range();
+			return true;
+		}
+		if (!PLAYING.containsKey(payload.session())) {
+			return false;
+		}
+		float range = payload.range();
+		withChannel(payload.session(), channel -> channel.linearAttenuation(range));
+		return true;
 	}
 
 	private static void pause(UUID session) {
@@ -127,7 +146,7 @@ public final class MusicPlayer {
 		}
 		MusicControlPayload payload = pending.payload;
 		long now = System.nanoTime();
-		MusicSoundInstance instance = new MusicSoundInstance(payload.session(), payload.track(), payload.range(),
+		MusicSoundInstance instance = new MusicSoundInstance(payload.session(), payload.track(), pending.range,
 			payload.entityId(), payload.pos(), pending.offsetMillis(now), now);
 		PLAYING.put(payload.session(), instance);
 		minecraft.getSoundManager().play(instance);
@@ -187,9 +206,11 @@ public final class MusicPlayer {
 		String track = instance.track();
 		long offsetMillis = instance.offsetMillis();
 		long offsetAt = instance.offsetAt();
+		boolean positional = !instance.heldByLocalPlayer();
 		return CompletableFuture.supplyAsync(() -> {
 			try {
-				return SeekingAudioStream.seek(open(track, data), offsetMillis, offsetAt);
+				AudioStream stream = SeekingAudioStream.seek(open(track, data), offsetMillis, offsetAt);
+				return positional ? MonoAudioStream.of(stream) : stream;
 			} catch (IOException e) {
 				throw new CompletionException(e);
 			}

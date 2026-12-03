@@ -32,7 +32,7 @@ public final class MusicSessions {
 		private final ResourceKey<Level> dimension;
 		private final String track;
 		private final int version;
-		private final int range;
+		private int range;
 		@Nullable
 		private final UUID player;
 		@Nullable
@@ -71,6 +71,9 @@ public final class MusicSessions {
 			long millis = Math.max(0L, end - startedAt - pausedTotal) / NANOS_PER_MILLI;
 			return (int) Math.min(Integer.MAX_VALUE, millis);
 		}
+	}
+
+	private record Origin(ServerLevel level, Vec3 center, BlockPos pos, int entityId) {
 	}
 
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
@@ -136,6 +139,21 @@ public final class MusicSessions {
 		}
 	}
 
+	public static void retunePlayer(ServerPlayer player, int range) {
+		Session session = forPlayer(player.getUUID());
+		if (session != null) {
+			retune(player.server, session, range);
+		}
+	}
+
+	public static void retuneBlock(ServerLevel level, BlockPos pos, int range) {
+		UUID id = BY_BLOCK.get(GlobalPos.of(level.dimension(), pos.immutable()));
+		Session session = id == null ? null : SESSIONS.get(id);
+		if (session != null) {
+			retune(level.getServer(), session, range);
+		}
+	}
+
 	public static void stopForPlayer(MinecraftServer server, UUID playerId) {
 		UUID id = BY_PLAYER.remove(playerId);
 		if (id != null) {
@@ -175,29 +193,52 @@ public final class MusicSessions {
 		}
 	}
 
-	private static void sync(MinecraftServer server, Session session) {
-		ServerLevel level = server.getLevel(session.dimension);
-		if (level == null) {
+	private static void retune(MinecraftServer server, Session session, int range) {
+		if (session.range == range) {
 			return;
 		}
-		Vec3 origin;
-		BlockPos pos;
-		int entityId;
+		session.range = range;
+		Origin anchor = origin(server, session);
+		if (anchor == null) {
+			return;
+		}
+		sendToListeners(server, session, playPayload(session, anchor));
+		if (!session.paused) {
+			sync(server, session);
+		}
+	}
+
+	@Nullable
+	private static Origin origin(MinecraftServer server, Session session) {
+		ServerLevel level = server.getLevel(session.dimension);
+		if (level == null) {
+			return null;
+		}
 		if (session.player != null) {
 			ServerPlayer holder = server.getPlayerList().getPlayer(session.player);
 			if (holder == null || holder.serverLevel() != level) {
-				return;
+				return null;
 			}
-			origin = holder.position();
-			pos = holder.blockPosition();
-			entityId = holder.getId();
-		} else if (session.pos != null) {
-			origin = session.pos.getCenter();
-			pos = session.pos;
-			entityId = MusicControlPayload.NO_ENTITY;
-		} else {
+			return new Origin(level, holder.position(), holder.blockPosition(), holder.getId());
+		}
+		if (session.pos != null) {
+			return new Origin(level, session.pos.getCenter(), session.pos, MusicControlPayload.NO_ENTITY);
+		}
+		return null;
+	}
+
+	private static MusicControlPayload playPayload(Session session, Origin origin) {
+		return new MusicControlPayload(session.id, MusicControlPayload.Action.PLAY, session.track, session.version,
+			session.range, origin.entityId(), origin.pos(), session.elapsedMillis());
+	}
+
+	private static void sync(MinecraftServer server, Session session) {
+		Origin anchor = origin(server, session);
+		if (anchor == null) {
 			return;
 		}
+		ServerLevel level = anchor.level();
+		Vec3 origin = anchor.center();
 		double reach = session.range + NOTIFY_MARGIN;
 		double leave = reach + LEAVE_MARGIN;
 		Iterator<UUID> it = session.listeners.iterator();
@@ -219,8 +260,7 @@ public final class MusicSessions {
 				continue;
 			}
 			if (play == null) {
-				play = new MusicControlPayload(session.id, MusicControlPayload.Action.PLAY, session.track,
-					session.version, session.range, entityId, pos, session.elapsedMillis());
+				play = playPayload(session, anchor);
 			}
 			Network.send(target, play);
 			session.listeners.add(target.getUUID());

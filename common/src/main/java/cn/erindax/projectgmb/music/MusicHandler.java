@@ -78,7 +78,11 @@ public final class MusicHandler {
 		}
 		switch (payload.action()) {
 			case SELECT -> select(player, held, payload.track());
-			case RANGE -> held.set(ModComponents.MUSIC_RANGE, MusicNoteItem.clampRange(payload.range()));
+			case RANGE -> {
+				int range = MusicNoteItem.clampRange(payload.range());
+				held.set(ModComponents.MUSIC_RANGE, range);
+				MusicSessions.retunePlayer(player, range);
+			}
 			case PLAY -> play(player, held);
 			case PAUSE -> MusicSessions.pausePlayer(player);
 			case RESUME -> MusicSessions.resumePlayer(player);
