@@ -14,7 +14,7 @@ public final class ModEntities {
 			.sized(0.6F, 1.8F)
 			.eyeHeight(1.62F)
 			.clientTrackingRange(10)
-			.build("patroller"));
+			.build(ProjectGmB.id("patroller").toString()));
 
 	private ModEntities() {
 	}

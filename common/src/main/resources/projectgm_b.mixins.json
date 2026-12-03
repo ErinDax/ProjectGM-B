@@ -16,7 +16,8 @@
     "LecternMenuMixin",
     "LivingEntityPushMixin",
     "PistonProtectMixin",
-    "PlayerInteractSealMixin"
+    "PlayerInteractSealMixin",
+    "UtilDataFixerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
