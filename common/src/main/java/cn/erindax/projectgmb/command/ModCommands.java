@@ -24,7 +24,8 @@ public final class ModCommands {
 					.executes(ctx -> reload(ctx.getSource())))
 				.then(WandCommands.wand())
 				.then(DanceCommands.dance())
-				.then(PatrolCommands.patrol()))
+				.then(PatrolCommands.patrol())
+				.then(ViewCommands.view()))
 		);
 	}
 
