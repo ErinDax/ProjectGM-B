@@ -10,7 +10,8 @@
     "ItemInHandLayerMixin",
     "SoundBufferLibraryMixin",
     "SoundEngineAccessor",
-    "SoundManagerAccessor"
+    "SoundManagerAccessor",
+    "OptionsCameraLockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

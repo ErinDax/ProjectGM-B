@@ -59,6 +59,7 @@ public final class ProjectGmBClient {
 		);
 		HostBroadcastClient.register();
 		VanishKeyClient.register();
+		ClientView.register();
 		registerPorted();
 	}
 

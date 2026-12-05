@@ -19,6 +19,7 @@ import cn.erindax.projectgmb.platform.ModEvents;
 import cn.erindax.projectgmb.seal.Seals;
 import cn.erindax.projectgmb.skin.TextureStore;
 import cn.erindax.projectgmb.vanish.OpVanish;
+import cn.erindax.projectgmb.view.PlayerViews;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -57,6 +58,7 @@ public final class ProjectGmB {
 		DanceManager.init();
 		PatrollerSettingsHandler.init();
 		PatrolRecorder.init();
+		PlayerViews.init();
 		TextureStore.KEYS.ensureDirectory();
 		TextureStore.SKINS.ensureDirectory();
 		WandWhitelist.reload();
