@@ -30,6 +30,13 @@ public final class ModComponents {
 			.networkSynchronized(ByteBufCodecs.VAR_INT)
 			.build());
 
+	public static final DataComponentType<Boolean> MUSIC_LOOP = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+		ProjectGmB.id("music_loop"),
+		DataComponentType.<Boolean>builder()
+			.persistent(Codec.BOOL)
+			.networkSynchronized(ByteBufCodecs.BOOL)
+			.build());
+
 	private ModComponents() {
 	}
 

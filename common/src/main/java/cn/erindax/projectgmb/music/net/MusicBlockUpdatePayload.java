@@ -7,7 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record MusicBlockUpdatePayload(BlockPos pos, boolean present, String track, int range)
+public record MusicBlockUpdatePayload(BlockPos pos, boolean present, String track, int range, boolean loop)
 		implements CustomPacketPayload {
 
 	public static final CustomPacketPayload.Type<MusicBlockUpdatePayload> TYPE =
@@ -18,10 +18,11 @@ public record MusicBlockUpdatePayload(BlockPos pos, boolean present, String trac
 		ByteBufCodecs.BOOL, MusicBlockUpdatePayload::present,
 		ByteBufCodecs.STRING_UTF8, MusicBlockUpdatePayload::track,
 		ByteBufCodecs.VAR_INT, MusicBlockUpdatePayload::range,
+		ByteBufCodecs.BOOL, MusicBlockUpdatePayload::loop,
 		MusicBlockUpdatePayload::new);
 
 	public static MusicBlockUpdatePayload removed(BlockPos pos) {
-		return new MusicBlockUpdatePayload(pos, false, "", 0);
+		return new MusicBlockUpdatePayload(pos, false, "", 0, false);
 	}
 
 	@Override

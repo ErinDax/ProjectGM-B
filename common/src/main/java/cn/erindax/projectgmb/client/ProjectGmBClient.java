@@ -95,7 +95,7 @@ public final class ProjectGmBClient {
 		Network.onClient(MusicDataPayload.TYPE, ClientMusic::receive);
 		Network.onClient(MusicBlockSyncPayload.TYPE, ClientMusicBlocks::replace);
 		Network.onClient(MusicBlockUpdatePayload.TYPE, payload ->
-			ClientMusicBlocks.update(payload.pos(), payload.present(), payload.track(), payload.range())
+			ClientMusicBlocks.update(payload.pos(), payload.present(), payload.track(), payload.range(), payload.loop())
 		);
 		Network.onClient(ReinforceSyncPayload.TYPE, payload -> Reinforcements.setClientView(payload.boxes()));
 		Network.onClient(ReinforceSelectionPayload.TYPE, ReinforceRenderer::select);

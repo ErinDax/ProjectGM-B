@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 import java.util.List;
 
-public record MusicMenuPayload(boolean mainHand, String track, int range, boolean playing, boolean paused,
+public record MusicMenuPayload(boolean mainHand, String track, int range, boolean loop, boolean playing, boolean paused,
 		List<String> tracks) implements CustomPacketPayload {
 
 	public static final CustomPacketPayload.Type<MusicMenuPayload> TYPE =
@@ -18,7 +18,7 @@ public record MusicMenuPayload(boolean mainHand, String track, int range, boolea
 		CustomPacketPayload.codec(MusicMenuPayload::write, MusicMenuPayload::new);
 
 	private MusicMenuPayload(RegistryFriendlyByteBuf buf) {
-		this(buf.readBoolean(), buf.readUtf(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(),
+		this(buf.readBoolean(), buf.readUtf(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
 			buf.readList(FriendlyByteBuf::readUtf));
 	}
 
@@ -26,6 +26,7 @@ public record MusicMenuPayload(boolean mainHand, String track, int range, boolea
 		buf.writeBoolean(mainHand);
 		buf.writeUtf(track);
 		buf.writeVarInt(range);
+		buf.writeBoolean(loop);
 		buf.writeBoolean(playing);
 		buf.writeBoolean(paused);
 		buf.writeCollection(tracks, FriendlyByteBuf::writeUtf);

@@ -37,6 +37,7 @@ public final class MusicSessions {
 		private final UUID player;
 		@Nullable
 		private final BlockPos pos;
+		private final boolean loop;
 		private final Set<UUID> listeners = new HashSet<>();
 		private final long startedAt = System.nanoTime();
 		private long pausedAt;
@@ -44,7 +45,7 @@ public final class MusicSessions {
 		private boolean paused;
 
 		private Session(UUID id, ResourceKey<Level> dimension, String track, int version, int range,
-				@Nullable UUID player, @Nullable BlockPos pos) {
+				@Nullable UUID player, @Nullable BlockPos pos, boolean loop) {
 			this.id = id;
 			this.dimension = dimension;
 			this.track = track;
@@ -52,6 +53,7 @@ public final class MusicSessions {
 			this.range = range;
 			this.player = player;
 			this.pos = pos;
+			this.loop = loop;
 		}
 
 		public UUID id() {
@@ -97,21 +99,21 @@ public final class MusicSessions {
 		}
 		stopForPlayer(player.server, player.getUUID());
 		Session session = new Session(UUID.randomUUID(), player.serverLevel().dimension(), track, entry.version(),
-			range, player.getUUID(), null);
+			range, player.getUUID(), null, false);
 		SESSIONS.put(session.id, session);
 		BY_PLAYER.put(player.getUUID(), session.id);
 		sync(player.server, session);
 		return true;
 	}
 
-	public static boolean playForBlock(ServerLevel level, BlockPos pos, String track, int range) {
+	public static boolean playForBlock(ServerLevel level, BlockPos pos, String track, int range, boolean loop) {
 		MusicStore.Entry entry = MusicStore.load(track);
 		if (entry == null) {
 			return false;
 		}
 		stopForBlock(level, pos);
 		Session session = new Session(UUID.randomUUID(), level.dimension(), track, entry.version(), range, null,
-			pos.immutable());
+			pos.immutable(), loop);
 		SESSIONS.put(session.id, session);
 		BY_BLOCK.put(GlobalPos.of(level.dimension(), pos.immutable()), session.id);
 		sync(level.getServer(), session);
@@ -229,7 +231,7 @@ public final class MusicSessions {
 
 	private static MusicControlPayload playPayload(Session session, Origin origin) {
 		return new MusicControlPayload(session.id, MusicControlPayload.Action.PLAY, session.track, session.version,
-			session.range, origin.entityId(), origin.pos(), session.elapsedMillis());
+			session.range, origin.entityId(), origin.pos(), session.elapsedMillis(), session.loop);
 	}
 
 	private static void sync(MinecraftServer server, Session session) {

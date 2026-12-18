@@ -37,6 +37,14 @@ public class MusicNoteItem extends Item {
 		return clampRange(stack.getOrDefault(ModComponents.MUSIC_RANGE, DEFAULT_RANGE));
 	}
 
+	public static boolean loopOf(ItemStack stack) {
+		return stack.getOrDefault(ModComponents.MUSIC_LOOP, false);
+	}
+
+	public static Component endName(boolean loop) {
+		return Component.translatable(loop ? "item.projectgm_b.music_note.end.loop" : "item.projectgm_b.music_note.end.stop");
+	}
+
 	public static int clampRange(int range) {
 		return Mth.clamp(range, MIN_RANGE, MAX_RANGE);
 	}
@@ -79,6 +87,7 @@ public class MusicNoteItem extends Item {
 			tooltip.add(Component.translatable("item.projectgm_b.music_note.track", displayName(track)).withStyle(ChatFormatting.AQUA));
 		}
 		tooltip.add(Component.translatable("item.projectgm_b.music_note.range", rangeOf(stack)).withStyle(ChatFormatting.GRAY));
+		tooltip.add(Component.translatable("item.projectgm_b.music_note.end", endName(loopOf(stack))).withStyle(ChatFormatting.GRAY));
 		tooltip.add(Component.translatable("item.projectgm_b.music_note.tooltip").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

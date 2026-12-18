@@ -147,7 +147,7 @@ public final class MusicPlayer {
 		MusicControlPayload payload = pending.payload;
 		long now = System.nanoTime();
 		MusicSoundInstance instance = new MusicSoundInstance(payload.session(), payload.track(), pending.range,
-			payload.entityId(), payload.pos(), pending.offsetMillis(now), now);
+			payload.entityId(), payload.pos(), pending.offsetMillis(now), now, payload.loop());
 		PLAYING.put(payload.session(), instance);
 		minecraft.getSoundManager().play(instance);
 	}
@@ -207,9 +207,12 @@ public final class MusicPlayer {
 		long offsetMillis = instance.offsetMillis();
 		long offsetAt = instance.offsetAt();
 		boolean positional = !instance.heldByLocalPlayer();
+		boolean loop = instance.loop();
 		return CompletableFuture.supplyAsync(() -> {
 			try {
-				AudioStream stream = SeekingAudioStream.seek(open(track, data), offsetMillis, offsetAt);
+				AudioStream stream = loop
+					? SeekingAudioStream.loop(() -> open(track, data), offsetMillis, offsetAt)
+					: SeekingAudioStream.seek(open(track, data), offsetMillis, offsetAt);
 				return positional ? MonoAudioStream.of(stream) : stream;
 			} catch (IOException e) {
 				throw new CompletionException(e);

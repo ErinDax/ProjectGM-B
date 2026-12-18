@@ -70,7 +70,7 @@ public final class MusicBlockRenderer {
 			return;
 		}
 		Component text = Component.translatable("screen.projectgm_b.music.block_info",
-			MusicNoteItem.displayName(block.track()), block.range());
+			MusicNoteItem.displayName(block.track()), block.range(), MusicNoteItem.endName(block.loop()));
 		int x = graphics.guiWidth() / 2;
 		int y = graphics.guiHeight() / 2 + HINT_OFFSET;
 		graphics.drawCenteredString(minecraft.font, text, x, y, 0xFFFFFF);
