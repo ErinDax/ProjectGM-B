@@ -28,9 +28,10 @@ public class MusicSoundInstance extends AbstractTickableSoundInstance {
 	private final boolean heldByLocalPlayer;
 	private final long offsetMillis;
 	private final long offsetAt;
+	private final boolean loop;
 
 	public MusicSoundInstance(UUID session, String track, int range, int entityId, BlockPos pos, long offsetMillis,
-			long offsetAt) {
+			long offsetAt, boolean loop) {
 		super(SoundEvent.createVariableRangeEvent(ProjectGmB.id(PATH_PREFIX + session)), SoundSource.RECORDS,
 			SoundInstance.createUnseededRandom());
 		this.track = track;
@@ -40,6 +41,7 @@ public class MusicSoundInstance extends AbstractTickableSoundInstance {
 		this.heldByLocalPlayer = entityId != MusicControlPayload.NO_ENTITY && player != null && player.getId() == entityId;
 		this.offsetMillis = offsetMillis;
 		this.offsetAt = offsetAt;
+		this.loop = loop;
 		this.volume = 1.0F;
 		this.pitch = 1.0F;
 		this.looping = false;
@@ -65,6 +67,10 @@ public class MusicSoundInstance extends AbstractTickableSoundInstance {
 
 	public long offsetAt() {
 		return offsetAt;
+	}
+
+	public boolean loop() {
+		return loop;
 	}
 
 	@Override

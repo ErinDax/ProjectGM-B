@@ -14,6 +14,8 @@ public final class ModComponents {
 		CompoundTag::putString);
 	public static final Key<Integer> MUSIC_RANGE = new Key<>("music_range", Tag.TAG_INT, CompoundTag::getInt,
 		CompoundTag::putInt);
+	public static final Key<Boolean> MUSIC_LOOP = new Key<>("music_loop", Tag.TAG_BYTE, CompoundTag::getBoolean,
+		CompoundTag::putBoolean);
 
 	private ModComponents() {
 	}

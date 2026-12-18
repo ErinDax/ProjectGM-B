@@ -36,9 +36,9 @@ public final class ClientMusicBlocks {
 		}
 	}
 
-	public static void update(BlockPos pos, boolean present, String track, int range) {
+	public static void update(BlockPos pos, boolean present, String track, int range, boolean loop) {
 		if (present) {
-			BLOCKS.put(pos, new MusicBlock(track, range));
+			BLOCKS.put(pos, new MusicBlock(track, range, loop));
 		} else {
 			BLOCKS.remove(pos);
 		}

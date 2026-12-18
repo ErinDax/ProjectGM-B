@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -30,6 +31,7 @@ public class MusicNoteScreen extends Screen {
 	private final List<String> tracks;
 	private String selected;
 	private int range;
+	private boolean loop;
 	private boolean playing;
 	private boolean paused;
 	private TrackList list;
@@ -42,6 +44,7 @@ public class MusicNoteScreen extends Screen {
 		this.tracks = new ArrayList<>(data.tracks());
 		this.selected = data.track();
 		this.range = MusicNoteItem.clampRange(data.range());
+		this.loop = data.loop();
 		this.playing = data.playing();
 		this.paused = data.paused();
 		MusicUploader.reset();
@@ -54,7 +57,14 @@ public class MusicNoteScreen extends Screen {
 		list.setLeftPos((width - LIST_WIDTH) / 2);
 		addRenderableWidget(list);
 
-		addRenderableWidget(new RangeSlider((width - 200) / 2, height - 64, 200, 20));
+		addRenderableWidget(new RangeSlider(width / 2 - 105, height - 64, 120, 20));
+		addRenderableWidget(CycleButton.booleanBuilder(MusicNoteItem.endName(true), MusicNoteItem.endName(false))
+			.withInitialValue(loop)
+			.create(width / 2 + 20, height - 64, 85, 20, Component.translatable("screen.projectgm_b.music.end"),
+				(button, value) -> {
+					loop = value;
+					send(MusicNoteActionPayload.Action.LOOP);
+				}));
 
 		int y = height - 34;
 		playButton = addRenderableWidget(Button.builder(playLabel(), b -> togglePlay())
@@ -147,7 +157,7 @@ public class MusicNoteScreen extends Screen {
 	}
 
 	private void send(MusicNoteActionPayload.Action action) {
-		Network.sendToServer(new MusicNoteActionPayload(mainHand, action, selected, range));
+		Network.sendToServer(new MusicNoteActionPayload(mainHand, action, selected, range, loop));
 	}
 
 	@Override

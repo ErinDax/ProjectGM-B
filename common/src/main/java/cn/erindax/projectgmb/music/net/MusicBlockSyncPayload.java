@@ -14,13 +14,14 @@ public record MusicBlockSyncPayload(List<Entry> entries) implements CustomPacket
 	public record Entry(BlockPos pos, MusicBlock block) {
 
 		static Entry read(FriendlyByteBuf buf) {
-			return new Entry(buf.readBlockPos(), new MusicBlock(buf.readUtf(), buf.readVarInt()));
+			return new Entry(buf.readBlockPos(), new MusicBlock(buf.readUtf(), buf.readVarInt(), buf.readBoolean()));
 		}
 
 		void write(FriendlyByteBuf buf) {
 			buf.writeBlockPos(pos);
 			buf.writeUtf(block.track());
 			buf.writeVarInt(block.range());
+			buf.writeBoolean(block.loop());
 		}
 	}
 

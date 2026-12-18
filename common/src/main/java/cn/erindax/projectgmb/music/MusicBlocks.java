@@ -33,7 +33,7 @@ public final class MusicBlocks {
 		MusicBlockState state = MusicBlockState.get(level);
 		MusicBlock existing = state.get(pos);
 		String track = MusicNoteItem.trackOf(note);
-		MusicBlock block = new MusicBlock(track, MusicNoteItem.rangeOf(note));
+		MusicBlock block = new MusicBlock(track, MusicNoteItem.rangeOf(note), MusicNoteItem.loopOf(note));
 		if (existing != null && (track.isEmpty() || existing.equals(block))) {
 			remove(level, pos);
 			player.displayClientMessage(Component.translatable("item.projectgm_b.music_note.detached"), true);
@@ -46,19 +46,27 @@ public final class MusicBlocks {
 		if (level.getBlockState(pos).isAir()) {
 			return;
 		}
+		boolean restart = false;
 		if (existing != null) {
-			if (existing.track().equals(track)) {
-				MusicSessions.retuneBlock(level, pos, block.range());
-			} else {
+			if (!existing.track().equals(track)) {
 				MusicSessions.stopForBlock(level, pos);
+			} else if (existing.loop() != block.loop()) {
+				MusicSessions.stopForBlock(level, pos);
+				restart = true;
+			} else {
+				MusicSessions.retuneBlock(level, pos, block.range());
 			}
 		}
 		state.put(pos, block);
-		POWERED.put(GlobalPos.of(level.dimension(), pos.immutable()), level.hasNeighborSignal(pos));
-		broadcast(level, new MusicBlockUpdatePayload(pos, true, block.track(), block.range()));
+		boolean powered = level.hasNeighborSignal(pos);
+		POWERED.put(GlobalPos.of(level.dimension(), pos.immutable()), powered);
+		if (restart && powered) {
+			MusicSessions.playForBlock(level, pos, block.track(), block.range(), block.loop());
+		}
+		broadcast(level, new MusicBlockUpdatePayload(pos, true, block.track(), block.range(), block.loop()));
 		player.displayClientMessage(Component.translatable(
 			existing != null ? "item.projectgm_b.music_note.updated" : "item.projectgm_b.music_note.attached",
-			MusicNoteItem.displayName(track), block.range()), true);
+			MusicNoteItem.displayName(track), block.range(), MusicNoteItem.endName(block.loop())), true);
 	}
 
 	public static void remove(ServerLevel level, BlockPos pos) {
@@ -100,7 +108,8 @@ public final class MusicBlocks {
 				continue;
 			}
 			if (powered) {
-				MusicSessions.playForBlock(level, pos, entry.getValue().track(), entry.getValue().range());
+				MusicSessions.playForBlock(level, pos, entry.getValue().track(), entry.getValue().range(),
+					entry.getValue().loop());
 			} else {
 				MusicSessions.stopForBlock(level, pos);
 			}

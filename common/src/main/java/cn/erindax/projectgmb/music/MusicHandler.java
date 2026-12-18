@@ -66,7 +66,7 @@ public final class MusicHandler {
 		}
 		MusicSessions.Session session = MusicSessions.forPlayer(player.getUUID());
 		Network.send(player, new MusicMenuPayload(hand == InteractionHand.MAIN_HAND,
-			MusicNoteItem.trackOf(held), MusicNoteItem.rangeOf(held),
+			MusicNoteItem.trackOf(held), MusicNoteItem.rangeOf(held), MusicNoteItem.loopOf(held),
 			session != null, session != null && session.paused(), MusicStore.listAvailable()));
 	}
 
@@ -87,6 +87,13 @@ public final class MusicHandler {
 			case PAUSE -> MusicSessions.pausePlayer(player);
 			case RESUME -> MusicSessions.resumePlayer(player);
 			case STOP -> MusicSessions.stopForPlayer(player.server, player.getUUID());
+			case LOOP -> {
+				if (payload.loop()) {
+					ModComponents.MUSIC_LOOP.set(held, true);
+				} else {
+					ModComponents.MUSIC_LOOP.remove(held);
+				}
+			}
 		}
 	}
 

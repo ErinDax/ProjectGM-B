@@ -9,7 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import java.util.UUID;
 
 public record MusicControlPayload(UUID session, Action action, String track, int version, int range, int entityId,
-		BlockPos pos, int offset) implements CustomPacketPayload {
+		BlockPos pos, int offset, boolean loop) implements CustomPacketPayload {
 
 	public enum Action {
 		PLAY, PAUSE, RESUME, STOP
@@ -24,12 +24,12 @@ public record MusicControlPayload(UUID session, Action action, String track, int
 		CustomPacketPayload.codec(MusicControlPayload::write, MusicControlPayload::new);
 
 	public static MusicControlPayload simple(UUID session, Action action) {
-		return new MusicControlPayload(session, action, "", 0, 0, NO_ENTITY, BlockPos.ZERO, 0);
+		return new MusicControlPayload(session, action, "", 0, 0, NO_ENTITY, BlockPos.ZERO, 0, false);
 	}
 
 	private MusicControlPayload(FriendlyByteBuf buf) {
 		this(buf.readUUID(), Action.values()[buf.readVarInt()], buf.readUtf(), buf.readInt(), buf.readVarInt(),
-			buf.readInt(), buf.readBlockPos(), buf.readVarInt());
+			buf.readInt(), buf.readBlockPos(), buf.readVarInt(), buf.readBoolean());
 	}
 
 	private void write(FriendlyByteBuf buf) {
@@ -41,6 +41,7 @@ public record MusicControlPayload(UUID session, Action action, String track, int
 		buf.writeInt(entityId);
 		buf.writeBlockPos(pos);
 		buf.writeVarInt(offset);
+		buf.writeBoolean(loop);
 	}
 
 	public boolean followsEntity() {
